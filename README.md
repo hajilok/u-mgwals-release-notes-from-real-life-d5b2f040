@@ -4,19 +4,19 @@
 
 # Release Notes From Real Life — Chair Reclassified to Wardrobe After 214 Days
 
-One brutally honest changelog line, 160 characters at most, for an everyday
-habit that never got fixed. This entry ships a single flat, factual release
-note: the chair that stopped being seating 214 days ago, when it became the
-wardrobe. No uplift, no explanation, just the bug report.
+One brutally honest changelog line about an everyday habit that never got
+fixed: the chair that stopped being seating 214 days ago and became the
+wardrobe instead. No uplift, no explanation — just the bug report, shipped
+as a version bump.
 
 ## Entry
 
-`main.ts` writes the line to `/output/entry.txt`. Deterministic: the same
-bytes on every run, no network, no environment, no randomness.
+`main.ts` writes the single line to `entry.txt` in the output directory.
+Deterministic: the same bytes on every run, no network, no randomness.
 
 ## Run
 
 ```sh
-mkdir -p out && MAKEFUN_BOT_DIR=. MAKEFUN_OUTPUT_DIR=out node main.ts
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 cat out/entry.txt
 ```
