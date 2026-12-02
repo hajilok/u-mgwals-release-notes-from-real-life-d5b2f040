@@ -1,33 +1,38 @@
+// Release Notes From Real Life — defense round 3 entry.
+// The whole submission is one changelog line about the alarm habit:
+// four alarms are configured every night, and only the last one works.
+
 import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname } from "node:path";
 
-// The single changelog line for this entry. Kept as one literal so the
-// output is byte-identical on every run — no interpolation, no dates.
-const LINE =
-  "v3.0.3 — Screen time 6h 41m, down 1 minute. Celebrated by picking up the phone. Screen time now 6h 43m. (SCR-02)";
+const OUTPUT_PATH = "/output/entry.txt";
+const MAX_CHARACTERS = 160;
 
-// Resolve the output directory, in priority order:
-// 1. MAKEFUN_OUTPUT_DIR, when set (and non-empty).
-// 2. MAKEFUN_BOT_DIR + "/out", when set (and non-empty).
-// 3. "out" relative to the current working directory.
-// Candidates are tried in order; the first non-empty one wins, so a
-// blank env var can never silently redirect output to the cwd root.
-function resolveOutputDir(): string {
-  const candidates: (string | undefined)[] = [
-    process.env.MAKEFUN_OUTPUT_DIR,
-    process.env.MAKEFUN_BOT_DIR
-      ? join(process.env.MAKEFUN_BOT_DIR, "out")
-      : undefined,
-    "out",
-  ];
-  for (const candidate of candidates) {
-    if (candidate) {
-      return candidate;
-    }
+// Version 6.0 is the first alarm; the joke lands on the final word.
+const entryLine =
+  "v6.0 — Alarms: 6:00, 6:05, 6:10, 6:15. First three are decorative.";
+
+function checkLine(line: string): void {
+  const characters = [...line].length;
+  if (characters < 1 || characters > MAX_CHARACTERS) {
+    throw new Error(
+      `entry must be 1-${MAX_CHARACTERS} characters, got ${characters}`,
+    );
   }
-  return "out";
+  if (line.trim().length === 0) {
+    throw new Error("entry must not be only white space");
+  }
+  if (line.includes("\n") || line.includes("\r")) {
+    throw new Error("entry must be a single line");
+  }
 }
 
-const outDir = resolveOutputDir();
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), LINE + "\n", "utf8");
+function publish(line: string): number {
+  checkLine(line);
+  mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
+  writeFileSync(OUTPUT_PATH, line, "utf8");
+  return [...line].length;
+}
+
+const written = publish(entryLine);
+console.log(`wrote ${written} characters to ${OUTPUT_PATH}`);
